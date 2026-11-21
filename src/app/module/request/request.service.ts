@@ -267,75 +267,8 @@ const getMyRequests = async (userInfo: RequestUser, query: IRequestQuery) => {
 	};
 };
 
-const adminStats = async () => {
-	const [totalRequests, pendingRequests, inProgress, totalUsers] =
-		await Promise.all([
-			prisma.request.count(),
-			prisma.request.count({ where: { status: RequestStatus.SUBMITTED } }),
-			prisma.request.count({ where: { status: RequestStatus.IN_PROGRESS } }),
-			prisma.user.count(),
-		]);
-
-	return {
-		totalRequests,
-		pendingRequests,
-		inProgress,
-		totalUsers,
-	};
-};
-
-const citizenStat = async (userInfo: RequestUser) => {
-	const { userId } = userInfo;
-
-	const [totalRequests, pendingRequests, inProgressRequests, resolvedRequests] =
-		await Promise.all([
-			prisma.request.count({ where: { userId } }),
-			prisma.request.count({
-				where: { userId, status: RequestStatus.SUBMITTED },
-			}),
-			prisma.request.count({
-				where: { userId, status: RequestStatus.IN_PROGRESS },
-			}),
-			prisma.request.count({
-				where: { userId, status: RequestStatus.RESOLVED },
-			}),
-		]);
-
-	return {
-		totalRequests,
-		pendingRequests,
-		inProgressRequests,
-		resolvedRequests,
-	};
-};
-
-const staffStat = async (staffInfo: RequestUser) => {
-	const { userId: staffId } = staffInfo;
-
-	const [totalAssigned, pendingAction, inProgress, resolved] =
-		await Promise.all([
-			prisma.request.count({ where: { assignedStaffId: staffId } }),
-			prisma.request.count({
-				where: { assignedStaffId: staffId, status: RequestStatus.ASSIGNED },
-			}),
-			prisma.request.count({
-				where: { assignedStaffId: staffId, status: RequestStatus.IN_PROGRESS },
-			}),
-			prisma.request.count({
-				where: { assignedStaffId: staffId, status: RequestStatus.RESOLVED },
-			}),
-		]);
-
-	return {
-		totalAssigned,
-		pendingAction,
-		inProgress,
-		resolved,
-	};
-};
-
 const getSingleRequest = async (userInfo: RequestUser, requestId: string) => {
-	const { userId } = userInfo;
+	const { userId, role } = userInfo;
 
 	const request = await prisma.request.findUnique({
 		where: { id: requestId },
@@ -348,16 +281,70 @@ const getSingleRequest = async (userInfo: RequestUser, requestId: string) => {
 		);
 	}
 
+	if (role === Role.CITIZEN) {
+		return await prisma.request.findUnique({
+			where: {
+				id: requestId,
+				userId,
+			},
+			include: {
+				service: { select: { name: true, fee: true } },
+				user: { select: { name: true } },
+				payment: true,
+				department: { select: { name: true } },
+				category: { select: { name: true } },
+				assignedStaff: {
+					select: {
+						name: true,
+						email: true,
+						profileImage: true,
+						department: { select: { name: true } },
+					},
+				},
+			},
+		});
+	} else if (role === Role.STAFF) {
+		return await prisma.request.findUnique({
+			where: {
+				id: requestId,
+				assignedStaffId: userId,
+			},
+			include: {
+				service: { select: { name: true, fee: true } },
+				user: { select: { name: true } },
+				payment: true,
+				department: { select: { name: true } },
+				category: { select: { name: true } },
+				assignedStaff: {
+					select: {
+						name: true,
+						email: true,
+						profileImage: true,
+						department: { select: { name: true } },
+					},
+				},
+			},
+		});
+	}
+
 	return await prisma.request.findUnique({
 		where: {
 			id: requestId,
-			userId,
 		},
-		select: {
-			id: true,
-			service: { select: { name: true } },
+		include: {
+			service: { select: { name: true, fee: true } },
 			user: { select: { name: true } },
-			payment: { select: { amount: true } },
+			payment: true,
+			department: { select: { name: true } },
+			category: { select: { name: true } },
+			assignedStaff: {
+				select: {
+					name: true,
+					email: true,
+					profileImage: true,
+					department: { select: { name: true } },
+				},
+			},
 		},
 	});
 };
@@ -675,10 +662,7 @@ const uploadRequestImage = async (buffer: Buffer, requestId: string) => {
 };
 
 export const RequestService = {
-	staffStat,
-	adminStats,
 	assignStaff,
-	citizenStat,
 	createRequest,
 	getMyRequests,
 	getAllRequests,

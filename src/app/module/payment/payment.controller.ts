@@ -59,8 +59,24 @@ const getPaymentInfo = catchAsync(
 	},
 );
 
+const getAllPayment = catchAsync(
+	async (req: Request, res: Response, next: NextFunction) => {
+		const citizenInfo = req.authUser!;
+
+		const result = await PaymentService.getAllPayment(citizenInfo);
+
+		sendResponse(res, {
+			success: true,
+			statusCode: httpStatus.OK,
+			message: "All Payment Details Fetched SuccessFully!",
+			data: result,
+		});
+	},
+);
+
 export const PaymentController = {
 	createCeckoutSession,
 	getPaymentInfo,
 	handleWebhook,
+	getAllPayment,
 };

@@ -19,4 +19,10 @@ router.get(
 	PaymentController.getPaymentInfo,
 );
 
+router.get(
+	"/get-all-payment",
+	auth(Role.CITIZEN),
+	PaymentController.getAllPayment,
+);
+
 export const PaymentRoutes = router;

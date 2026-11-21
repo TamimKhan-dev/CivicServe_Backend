@@ -126,8 +126,15 @@ const getPaymentInfo = async (citizen: RequestUser, sessionId: string) => {
 	return payment;
 };
 
+const getAllPayment = async (citizen: RequestUser) => {
+	const { userId } = citizen;
+
+	return await prisma.payment.findMany({ where: { userId } });
+};
+
 export const PaymentService = {
 	createCeckoutSession,
 	getPaymentInfo,
 	handleWebhook,
+	getAllPayment,
 };

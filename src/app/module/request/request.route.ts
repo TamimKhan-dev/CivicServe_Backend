@@ -37,11 +37,6 @@ router.patch(
 );
 
 router.get("/my-requests", auth(Role.CITIZEN), RequestController.getMyRequests);
-
-router.get("/citizen-stat", auth(Role.CITIZEN), RequestController.citizenStat);
-router.get("/admin-stats", auth(Role.ADMIN), RequestController.adminStats);
-router.get("/staff-stats", auth(Role.STAFF), RequestController.staffStat);
-
 router.get(
 	"/all-requests",
 	auth(Role.ADMIN, Role.STAFF),
@@ -49,7 +44,7 @@ router.get(
 );
 router.get(
 	"/:requestId",
-	auth(Role.CITIZEN),
+	auth(Role.CITIZEN, Role.ADMIN, Role.STAFF),
 	RequestController.getSingleRequest,
 );
 
