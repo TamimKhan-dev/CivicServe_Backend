@@ -33,7 +33,7 @@ export const auth = (...requiredRoles: Role[]) => {
 
 		if (!token) {
 			throw new AppError(
-				httpStatus.BAD_REQUEST,
+				httpStatus.UNAUTHORIZED,
 				"You are not logged in. Please log in to access this resource.",
 			);
 		}
@@ -41,7 +41,7 @@ export const auth = (...requiredRoles: Role[]) => {
 		const verifiedToken = jwtUtils.verifyToken(token, config.jwt_access_secret);
 
 		if (!verifiedToken.success) {
-			throw new AppError(httpStatus.NOT_ACCEPTABLE, verifiedToken.error);
+			throw new AppError(httpStatus.UNAUTHORIZED, verifiedToken.error);
 		}
 
 		const { email, name, userId, role } = verifiedToken.data as JwtPayload;

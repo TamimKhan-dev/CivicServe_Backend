@@ -128,8 +128,16 @@ const getPaymentInfo = async (citizen: RequestUser, sessionId: string) => {
 
 const getAllPayment = async (citizen: RequestUser) => {
 	const { userId } = citizen;
-
-	return await prisma.payment.findMany({ where: { userId } });
+	return await prisma.payment.findMany({
+		where: { userId },
+		include: {
+			request: {
+				select: {
+					service: { select: { name: true, fee: true } },
+				},
+			},
+		},
+	});
 };
 
 export const PaymentService = {
