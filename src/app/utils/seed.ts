@@ -5,6 +5,57 @@ import config from "../config";
 import { prisma } from "../lib/prisma";
 import { AppError } from "./AppError";
 
+export const seedTesterSuperAdmin = async () => {
+	try {
+		const isSuperAdminExist = await prisma.user.findUnique({
+			where: {
+				email: config.tester_super_admin_email,
+			},
+		});
+
+		if (isSuperAdminExist) {
+			console.log("Tester Super Admin already Exists!");
+			return;
+		}
+
+		const name = config.tester_super_admin_name;
+		const email = config.tester_super_admin_email;
+		const password = config.tester_super_admin_password;
+
+		if (!name || !email || !password) {
+			throw new AppError(
+				httpStatus.INTERNAL_SERVER_ERROR,
+				"Super_Admin Name , Email, Password Missing In Env File!!!",
+			);
+		}
+
+		const hashedPassword = await bcrypt.hash(
+			password,
+			Number(config.bcrypt_salt_rounds),
+		);
+
+		await prisma.user.create({
+			data: {
+				name,
+				email,
+				password: hashedPassword,
+				role: Role.SUPER_ADMIN,
+				emailVerified: true,
+			},
+		});
+
+		console.log("Tester Super_Admin Created Successfully!");
+	} catch (error: any) {
+		console.log("Error Seeding Tester Super_Admin : ", error);
+
+		await prisma.user.delete({
+			where: {
+				email: config.tester_super_admin_email,
+			},
+		});
+	}
+};
+
 export const seedTesterAdmin = async () => {
 	try {
 		const isAdminExist = await prisma.user.findUnique({

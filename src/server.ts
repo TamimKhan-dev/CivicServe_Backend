@@ -6,6 +6,7 @@ import {
 	seedTesterAdmin,
 	seedTesterCitizen,
 	seedTesterStaff,
+	seedTesterSuperAdmin,
 } from "./app/utils/seed";
 
 const PORT = config.port;
@@ -18,6 +19,7 @@ const main = async () => {
 		await transporter.verify();
 		console.log("Nodemailer Connected Successfully.");
 
+		await seedTesterSuperAdmin();
 		await seedTesterAdmin();
 		await seedTesterStaff();
 		await seedTesterCitizen();
