@@ -9,7 +9,7 @@ const router = Router();
 
 router.post(
 	"/create-department",
-	auth(Role.ADMIN),
+	auth(Role.SUPER_ADMIN, Role.ADMIN),
 	validateRequest(DepartmentValidation.DepartmentCreationZodSchema),
 	DepartmentController.createDepartment,
 );
@@ -18,7 +18,7 @@ router.get("/all-departments", DepartmentController.getAllDepartments);
 
 router.delete(
 	"/:departmentId",
-	auth(Role.ADMIN),
+	auth(Role.SUPER_ADMIN, Role.ADMIN),
 	DepartmentController.softDeleteDepartment,
 );
 

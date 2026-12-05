@@ -24,7 +24,7 @@ router.post(
 
 router.patch(
 	"/:requestId/assign",
-	auth(Role.ADMIN),
+	auth(Role.SUPER_ADMIN, Role.ADMIN),
 	validateRequest(RequestValidation.AssignStaffZodSchema),
 	RequestController.assignStaff,
 );
@@ -39,12 +39,12 @@ router.patch(
 router.get("/my-requests", auth(Role.CITIZEN), RequestController.getMyRequests);
 router.get(
 	"/all-requests",
-	auth(Role.ADMIN, Role.STAFF),
+	auth(Role.SUPER_ADMIN, Role.ADMIN, Role.STAFF),
 	RequestController.getAllRequests,
 );
 router.get(
 	"/:requestId",
-	auth(Role.CITIZEN, Role.ADMIN, Role.STAFF),
+	auth(Role.SUPER_ADMIN, Role.CITIZEN, Role.ADMIN, Role.STAFF),
 	RequestController.getSingleRequest,
 );
 

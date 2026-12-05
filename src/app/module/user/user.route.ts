@@ -8,11 +8,19 @@ import { ProfileUpdateZodSchema } from "./user.validation";
 
 const router = Router();
 
-router.get("/staffs", auth(Role.ADMIN), UserController.getAllStaffs);
-router.delete("/:userId", auth(Role.ADMIN), UserController.softDeleteUser);
+router.get(
+	"/staffs",
+	auth(Role.SUPER_ADMIN, Role.ADMIN),
+	UserController.getAllStaffs,
+);
+router.delete(
+	"/:userId",
+	auth(Role.SUPER_ADMIN, Role.ADMIN),
+	UserController.softDeleteUser,
+);
 router.patch(
 	"/update-user/:userId",
-	auth(Role.ADMIN, Role.CITIZEN, Role.STAFF),
+	auth(Role.SUPER_ADMIN, Role.ADMIN, Role.CITIZEN, Role.STAFF),
 	upload.single("image"),
 	validateRequest(ProfileUpdateZodSchema),
 	UserController.updateUserProfile,

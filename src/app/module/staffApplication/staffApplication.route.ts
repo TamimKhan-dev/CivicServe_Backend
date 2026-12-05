@@ -16,7 +16,7 @@ router.post(
 
 router.patch(
 	"/:applicationId/status",
-	auth(Role.ADMIN),
+	auth(Role.SUPER_ADMIN, Role.ADMIN),
 	validateRequest(StaffApplicationValidation.StaffApplicationStatusZodSchema),
 	StaffApplicationController.reviewStaffApplication,
 );

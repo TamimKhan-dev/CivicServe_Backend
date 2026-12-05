@@ -30,7 +30,7 @@ router.get(
 router.get("/google/callback", AuthController.googleLoginCallback);
 router.post(
 	"/logout",
-	auth(Role.ADMIN, Role.CITIZEN, Role.STAFF),
+	auth(Role.SUPER_ADMIN, Role.ADMIN, Role.CITIZEN, Role.STAFF),
 	AuthController.logout,
 );
 router.post("/refresh-token", AuthController.refreshToken);
@@ -41,7 +41,7 @@ router.post(
 );
 router.get(
 	"/get-me",
-	auth(Role.ADMIN, Role.CITIZEN, Role.STAFF),
+	auth(Role.SUPER_ADMIN, Role.ADMIN, Role.CITIZEN, Role.STAFF),
 	AuthController.getMe,
 );
 

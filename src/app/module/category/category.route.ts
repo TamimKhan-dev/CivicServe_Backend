@@ -9,14 +9,14 @@ const router = Router();
 
 router.post(
 	"/create-category",
-	auth(Role.ADMIN),
+	auth(Role.SUPER_ADMIN, Role.ADMIN),
 	validateRequest(CategoryValidation.CategoryCreationZodSchema),
 	CategoryController.createCategory,
 );
 router.get("/all-categories", CategoryController.getAllCategories);
 router.delete(
 	"/:categoryId",
-	auth(Role.ADMIN),
+	auth(Role.SUPER_ADMIN, Role.ADMIN),
 	CategoryController.softDeleteCategory,
 );
 
